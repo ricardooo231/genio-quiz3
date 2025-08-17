@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gênio Quiz – Ricardo Alves Bronholo 2025</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7f4ea;
+      --ink:#151515;
+      --accent:#6c63ff;
+      --accent2:#ff6584;
+      --paper:#fffef7;
+      --ok:#19a974;
+      --bad:#ff4136;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg);
+      color:var(--ink);
+      font-family:"Gloria Hallelujah", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .app{
+      width:min(960px, 95vw);
+      background:var(--paper);
+      border:3px solid var(--ink);
+      border-radius:24px;
+      padding:24px; 
+      box-shadow:4px 4px 0 #00000055, 12px 12px 0 #00000010;
+      position:relative;
+    }
+    .sketch{
+      position:absolute; inset:-12px; pointer-events:none;
+      border:3px dashed #00000030; border-radius:28px;
+      filter:drop-shadow(0 2px 0 #00000020);
+    }
+    header h1{
+      margin:0 0 6px 0; font-family:"Permanent Marker", cursive; font-size:2.2rem; letter-spacing:1px;
+      text-shadow:1px 1px 0 #fff, 2px 2px 0 #00000010;
+    }
+    header p.credito{margin:0; opacity:.9; font-weight:600}
+
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .title-card{
+      display:grid; gap:14px; place-items:center; text-align:center; padding:24px 8px 8px;
+    }
+    .title-card .badge{
+      display:inline-block; padding:6px 12px; border:2px solid var(--ink); border-radius:999px;
+      background:linear-gradient(135deg, var(--accent), var(--accent2)); color:white; font-weight:700;
+      transform:rotate(-1.5deg);
+    }
+    .btn{
+      appearance:none; border:none; cursor:pointer; font-family:"Gloria Hallelujah", sans-serif;
+      padding:12px 18px; border:3px solid var(--ink); border-radius:14px; background:#fff;
+      box-shadow:3px 3px 0 #00000040; font-size:1.05rem; transition:.15s transform, .15s box-shadow;
+    }
+    .btn:hover{transform:translate(-1px,-1px); box-shadow:5px 5px 0 #00000040}
+    .btn.primary{background:var(--accent); color:#fff}
+    .btn.alt{background:var(--accent2); color:#fff}
+
+    .progress{
+      margin:14px 0 18px; height:14px; border:3px solid var(--ink); border-radius:999px; overflow:hidden; background:#fff;
+    }
+    .progress .bar{height:100%; width:0%; background:repeating-linear-gradient(45deg, var(--accent), var(--accent) 10px, var(--accent2) 10px, var(--accent2) 20px)}
+
+    .q-card{padding:12px}
+    .q-text{font-size:1.3rem; line-height:1.35; margin:6px 0 16px;}
+    .options{display:grid; gap:10px}
+    .option{
+      text-align:left; background:#fff; border:3px solid var(--ink); border-radius:14px; padding:12px; cursor:pointer; 
+      box-shadow:2px 2px 0 #00000030; transition:.12s transform;
+    }
+    .option:hover{transform:translate(-1px,-1px)}
+    .option.correct{background:#eafff6; border-color:var(--ok)}
+    .option.wrong{background:#fff1f1; border-color:var(--bad)}
+
+    .hud{display:flex; gap:10px; align-items:center; justify-content:space-between}
+    .tag{padding:6px 10px; border:2px solid var(--ink); border-radius:10px; background:#fff; font-weight:700}
+
+    footer{margin-top:18px; display:flex; justify-content:space-between; align-items:center; font-size:.95rem}
+    footer .brand{font-family:"Permanent Marker"}
+
+    .msg{margin:10px 0; font-weight:700}
+    .msg.ok{color:var(--ok)}
+    .msg.bad{color:var(--bad)}
+
+    .tiny{font-size:.8rem; opacity:.8}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sketch"></div>
+    <header>
+      <h1>Gênio Quiz – versão rabiscada</h1>
+      <p class="credito">Feito por <strong>Ricardo Alves Bronholo 2025</strong></p>
+    </header>
+
+    <!-- TELA INICIAL -->
+    <section id="start" class="screen active">
+      <div class="title-card">
+        <div class="badge">Desafie o seu cérebro 🎨🧠</div>
+        <p>Algumas perguntas são fáceis, outras têm pegadinhas e umas são totalmente aleatórias. Respire fundo e clique em <strong>Começar</strong>! 😅</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center">
+          <button id="btnStart" class="btn primary">Começar</button>
+          <button id="btnHow" class="btn">Como jogar</button>
+        </div>
+        <p class="tiny">Dica: leia com atenção — às vezes a resposta certa é a mais estranha.</p>
+      </div>
+    </section>
+
+    <!-- COMO JOGAR -->
+    <section id="howto" class="screen">
+      <div class="title-card">
+        <h2 style="margin:0">Como jogar</h2>
+        <ol style="text-align:left; max-width:720px">
+          <li>Você verá <strong>50 perguntas</strong>. Algumas têm pegadinhas (tipo “clique na errada”).</li>
+          <li>Clique na alternativa que você acredita ser a correta. Se errar, pode tentar de novo.</li>
+          <li>A barra de progresso mostra quantas você já respondeu.</li>
+          <li>No final, veja seu desempenho e reinicie se quiser.</li>
+        </ol>
+        <button class="btn" id="btnBack">Voltar</button>
+      </div>
+    </section>
+
+    <!-- JOGO -->
+    <section id="game" class="screen">
+      <div class="hud">
+        <div class="tag" id="tagStage">Pergunta 1/50</div>
+        <div style="flex:1; margin:0 10px">
+          <div class="progress"><div class="bar" id="bar"></div></div>
+        </div>
+        <div class="tag" id="tagScore">Acertos: 0</div>
+      </div>
+      <div class="q-card">
+        <div class="q-text" id="qText">Pergunta aqui…</div>
+        <div class="options" id="options"></div>
+        <div class="msg" id="msg"></div>
+        <div style="margin-top:10px; display:flex; gap:10px; justify-content:space-between">
+          <button class="btn" id="btnPrev">◀ Voltar</button>
+          <button class="btn alt" id="btnSkip">Pular</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIM -->
+    <section id="end" class="screen">
+      <div class="title-card">
+        <h2>Fim de jogo!</h2>
+        <p id="finalText">Você mandou bem!</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center">
+          <button class="btn primary" id="btnRestart">Jogar de novo</button>
+          <button class="btn" id="btnToStart">Menu inicial</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span class="brand">Feito por <strong>Ricardo Alves Bronholo 2025</strong></span>
+      <span class="tiny">Estilo à mão livre – fontes “Permanent Marker” e “Gloria Hallelujah”.</span>
+    </footer>
+  </div>
+
+  <script>
+    // Banco de perguntas (50). Cada item: {q, a:[...], c:index}
+    const QUESTIONS = [
+      { q: "Qual é a capital do Acre?", a: ["Rio Branco","Acrelândia","Floresta","O Acre não existe"], c: 0 },
+      { q: "Quanto é 5 + 5 × 0 + 5?", a: ["0","5","10","25"], c: 1 },
+      { q: "Onde vivem as cobras-cegas?", a: ["Debaixo da terra","No escuro","No oftalmo","Na sua mente"], c: 0 },
+      { q: "Se um pato perde a pata, ele vira…", a: ["Um ‘pa’","Um ‘to’","Um pato manco","Um mistério"], c: 2 },
+      { q: "Qual número vem antes do 10?", a: ["8","9","11","100"], c: 1 },
+      { q: "Clique na resposta errada para acertar.", a: ["Resposta certa","Resposta errada","Resposta quase","Nenhuma"], c: 1 },
+      { q: "Qual o resultado de 1 ÷ 0?", a: ["0","Infinito","Não existe","1"], c: 2 },
+      { q: "Qual desses animais mia?", a: ["Cachorro","Gato","Onça","Todos"], c: 1 },
+      { q: "Complete: tudo junto e…", a: ["Misturado","Separado","Errado","Ricardo Alves Bronholo 2025"], c: 1 },
+      { q: "Em que estado brasileiro fica Curitiba?", a: ["São Paulo","Santa Catarina","Paraná","Paraty"], c: 2 },
+      { q: "Qual desses meses tem 28 dias?", a: ["Só fevereiro","Todos","Nenhum","Março"], c: 1 },
+      { q: "Você tem 3 maçãs e come 2, quantas tem?", a: ["1","2","3 (contam no estômago)","Nenhuma"], c: 2 },
+      { q: "Qual destes NÃO é um planeta?", a: ["Marte","Plutão","Netuno","Krypton"], c: 3 },
+      { q: "Onde Napoleão morreu?", a: ["França","Ilha de Elba","Ilha de Santa Helena","Na última pergunta"], c: 2 },
+      { q: "Cor do cavalo branco de Napoleão?", a: ["Preto","Branco","Marrom","Transparente"], c: 1 },
+      { q: "Qual desses animais voa?", a: ["Pinguim","Morcego","Avestruz","Galinha"], c: 1 },
+      { q: "Quantos patos cabem numa garrafa?", a: ["Nenhum","1","Depende","Todos (desenho)"], c: 0 },
+      { q: "Plural de ‘lápis’ é…", a: ["Lápis","Lápises","Lápisês","Lapi"], c: 0 },
+      { q: "Quem ‘descobriu’ o Brasil?", a: ["Pedro Álvares Cabral","Google Maps","Tiradentes","Um spoiler de 1500"], c: 0 },
+      { q: "O que é mais pesado: 1 kg de algodão ou 1 kg de ferro?", a: ["Ferro","Algodão","Iguais","Depende do vento"], c: 2 },
+
+      { q: "Qual é a fórmula da água?", a: ["H2O","CO2","O2","NaCl"], c: 0 },
+      { q: "Que cor dá azul + amarelo?", a: ["Roxo","Verde","Laranja","Marrom"], c: 1 },
+      { q: "Qual destes NÃO é mamífero?", a: ["Ornitorrinco","Morcego","Golfinho","Sapo"], c: 3 },
+      { q: "Capital de Portugal?", a: ["Porto","Coimbra","Lisboa","Faro"], c: 2 },
+      { q: "Um triângulo tem quantos lados?", a: ["2","3","4","5"], c: 1 },
+      { q: "Um ano bissexto tem…", a: ["364","365","366","367"], c: 2 },
+      { q: "O maior órgão do corpo humano é…", a: ["Coração","Fígado","Pele","Pulmão"], c: 2 },
+      { q: "O Sol ‘nasce’ no…", a: ["Norte","Sul","Leste","Oeste"], c: 2 },
+      { q: "Após 48 horas de domingo, será…", a: ["Segunda","Terça","Quarta","Domingo"], c: 3 },
+      { q: "Segundos em 1,5 minuto?", a: ["60","90","120","150"], c: 1 },
+
+      { q: "Qual destes é primo?", a: ["21","33","29","35"], c: 2 },
+      { q: "O que a abelha produz?", a: ["Manteiga","Mel","Leite","Fermento"], c: 1 },
+      { q: "Menor país do mundo (área)?", a: ["Mônaco","Vaticano","Malta","Liechtenstein"], c: 1 },
+      { q: "O que vem primeiro no dicionário?", a: ["Abelha","Abacate","Aba","Abaixar"], c: 2 },
+      { q: "Raiz exata de 144", a: ["10","11","12","13"], c: 2 },
+      { q: "Quantas letras tem ‘paralelepípedo’?", a: ["13","14","15","16"], c: 3 },
+      { q: "Qual é um marsupial?", a: ["Canguru","Lêmure","Panda","Suricate"], c: 0 },
+      { q: "Instrumento que mede temperatura?", a: ["Barômetro","Termômetro","Higrômetro","Anemômetro"], c: 1 },
+      { q: "Lados de um hexágono?", a: ["5","6","7","8"], c: 1 },
+      { q: "Qual NÃO é estado brasileiro?", a: ["Rondônia","Roraima","Tocantins","Montevidéu"], c: 3 },
+
+      { q: "Língua oficial do Brasil", a: ["Espanhol","Português","Inglês","Latim"], c: 1 },
+      { q: "100 ÷ 4 =", a: ["20","24","25","40"], c: 2 },
+      { q: "Ser vivo", a: ["Rocha","Vírus (discutível)","Bactéria","Água"], c: 2 },
+      { q: "Cronômetro + 3600s mostra…", a: ["00:36","01:00","36:00","00:60"], c: 1 },
+      { q: "‘Osasco’ começa com qual letra?", a: ["O","S","A","Z"], c: 0 },
+      { q: "Qual é um polígono?", a: ["Círculo","Quadrado","Elipse","Curva"], c: 1 },
+      { q: "Capital da Argentina", a: ["Córdoba","Mendoza","Rosário","Buenos Aires"], c: 3 },
+      { q: "5! (fatorial)", a: ["20","60","120","720"], c: 2 },
+      { q: "O que é palíndromo?", a: ["Palavra igual ao contrário","Palavra com muitas vogais","Palavra estrangeira","Palavra sem consoantes"], c: 0 },
+      { q: "Clique na menor palavra.", a: ["maior","MENOR","menor","Menor"], c: 2 },
+
+      { q: "Qual palavra está escrita ERRADA de propósito?", a: ["ERRADA","certo","correto","preciso"], c: 0 },
+      { q: "Quanto é 2 + 2? (não é 22)", a: ["3","4","22","5"], c: 1 },
+      { q: "Qual alternativa NÃO existe?", a: ["Esta","Aquela","Nenhuma das alternativas","Essa"], c: 2 },
+      { q: "Leia tudo: selecione a alternativa C.", a: ["A","B","C","D"], c: 2 },
+      { q: "Qual é a capital da França?", a: ["Berlim","Paris","Roma","Lisboa"], c: 1 },
+      { q: "Clique na alternativa com MENOS letras.", a: ["AA","A","AAA","AAAA"], c: 1 },
+      { q: "Qual número completa: 1, 1, 2, 3, 5, _", a: ["6","7","8","9"], c: 2 },
+      { q: "Em que estado fica Manaus?", a: ["Pará","Amazonas","Amapá","Roraima"], c: 1 },
+      { q: "Qual destes é um gás nobre?", a: ["Hélio","Oxigênio","Hidrogênio","Cloro"], c: 0 },
+      { q: "Pegadinha final: escolha ‘Errar’ para acertar.", a: ["Acertar","Errar","Talvez","Pular"], c: 1 }
+    ];
+
+    // Estado do jogo
+    let idx = 0; // índice da pergunta atual
+    let score = 0;
+    const total = QUESTIONS.length;
+
+    // Elementos
+    const screens = {
+      start: document.getElementById('start'),
+      how: document.getElementById('howto'),
+      game: document.getElementById('game'),
+      end: document.getElementById('end'),
+    };
+    const qText = document.getElementById('qText');
+    const optionsEl = document.getElementById('options');
+    const msgEl = document.getElementById('msg');
+    const tagStage = document.getElementById('tagStage');
+    const tagScore = document.getElementById('tagScore');
+    const bar = document.getElementById('bar');
+    const finalText = document.getElementById('finalText');
+
+    // Navegação
+    document.getElementById('btnStart').addEventListener('click', () => goto('game'));
+    document.getElementById('btnHow').addEventListener('click', () => goto('how'));
+    document.getElementById('btnBack').addEventListener('click', () => goto('start'));
+    document.getElementById('btnRestart').addEventListener('click', restart);
+    document.getElementById('btnToStart').addEventListener('click', () => { goto('start'); restart(); });
+    document.getElementById('btnSkip').addEventListener('click', () => { next(); });
+    document.getElementById('btnPrev').addEventListener('click', () => { prev(); });
+
+    function goto(screen){
+      Object.values(screens).forEach(el => el.classList.remove('active'));
+      screens[screen].classList.add('active');
+      if(screen==='game') render();
+    }
+
+    function restart(){
+      idx = 0; score = 0; msgEl.textContent = '';
+      tagScore.textContent = `Acertos: ${score}`;
+      goto('game');
+    }
+
+    function render(){
+      const q = QUESTIONS[idx];
+      tagStage.textContent = `Pergunta ${idx+1}/${total}`;
+      qText.textContent = q.q;
+      msgEl.textContent = '';
+      bar.style.width = `${((idx)/total)*100}%`;
+
+      optionsEl.innerHTML = '';
+      q.a.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerHTML = `<strong>${String.fromCharCode(65+i)})</strong> ${text}`;
+        btn.addEventListener('click', () => choose(i));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function choose(i){
+      const q = QUESTIONS[idx];
+      const btns = [...document.querySelectorAll('.option')];
+      btns.forEach(b=>{b.disabled=true});
+      const correctBtn = btns[q.c];
+      if(i === q.c){
+        btns[i].classList.add('correct');
+        msgEl.textContent = randomOK();
+        msgEl.className = 'msg ok';
+        score++; tagScore.textContent = `Acertos: ${score}`;
+        setTimeout(next, 550);
+      }else{
+        btns[i].classList.add('wrong');
+        correctBtn.classList.add('correct');
+        msgEl.textContent = randomBAD();
+        msgEl.className = 'msg bad';
+        // Permite tentar de novo: reativa após pequeno delay
+        setTimeout(()=>{
+          btns.forEach(b=>{b.disabled=false; b.classList.remove('wrong','correct')});
+          msgEl.textContent = '';
+        }, 900);
+      }
+    }
+
+    function next(){
+      if(idx < total-1){
+        idx++; render();
+      }else{
+        finish();
+      }
+    }
+    function prev(){
+      if(idx>0){ idx--; render(); }
+    }
+
+    function finish(){
+      goto('end');
+      bar.style.width = '100%';
+      const pct = Math.round((score/total)*100);
+      let emoji = '😎';
+      if(pct<40) emoji = '🤯';
+      else if(pct<70) emoji = '🙂';
+      else if(pct<90) emoji = '🤓';
+      else emoji = '🧠✨';
+      finalText.textContent = `Você acertou ${score} de ${total} (${pct}%). ${emoji}`;
+    }
+
+    function randomOK(){
+      const arr = [
+        'Boa!','Mandou bem!','Acertou!','Gênio!','Top!','Brabo demais!','Você leu com atenção, né?','Campeão!'
+      ];
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+    function randomBAD(){
+      const arr = [
+        'Eita! Quase…','Ops, pegadinha!','Não foi dessa vez.','Lê de novo com calma!','Hmm… tenta outra.'
+      ];
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+
+    // Começa exibindo tela inicial
+  </script>
+</body>
+</html>
